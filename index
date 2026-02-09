@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลงทะเบียนแม่และเด็ก</title>
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        input, select { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { width: 100%; padding: 10px; background-color: #00b900; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h2>ลงทะเบียนสมาชิกใหม่</h2>
+    
+    <label>ชื่อ-นามสกุลคุณแม่:</label>
+    <input type="text" id="momName" placeholder="ระบุชื่อ-นามสกุล">
+
+    <label>สถานะ:</label>
+    <select id="status">
+        <option value="pregnant">กำลังตั้งครรภ์</option>
+        <option value="birth">คลอดน้องแล้ว</option>
+    </select>
+
+    <label>เบอร์โทรศัพท์:</label>
+    <input type="tel" id="phone">
+
+    <button onclick="sendData()">บันทึกข้อมูล</button>
+
+    <script>
+        // 1. เริ่มต้นระบบ LIFF
+        async function main() {
+            await liff.init({ liffId: "ใส่_LIFF_ID_ของคุณที่นี่" });
+            if (!liff.isLoggedIn()) {
+                liff.login(); // ถ้ายังไม่ล็อกอิน ให้หน้าจอเด้งไปล็อกอินก่อน
+            }
+        }
+        main();
+
+        // 2. ฟังก์ชันส่งข้อมูล
+        async function sendData() {
+            const profile = await liff.getProfile(); // ดึง User ID อัตโนมัติ
+            
+            const formData = {
+                userId: profile.userId,
+                momName: document.getElementById('momName').value,
+                status: document.getElementById('status').value,
+                phone: document.getElementById('phone').value
+            };
+
+            // ส่งข้อมูลไปที่ Google Apps Script Web App URL
+            fetch('ใส่_URL_WEB_APP_ที่ได้จาก_Google_Apps_Script_ที่นี่', {
+                method: 'POST',
+                body: JSON.stringify(formData)
+            })
+            .then(res => {
+                alert('ลงทะเบียนสำเร็จ!');
+                liff.closeWindow(); // ปิดหน้าจออัตโนมัติ
+            })
+            .catch(err => alert('เกิดข้อผิดพลาด: ' + err));
+        }
+    </script>
+</body>
+</html>
